@@ -1,0 +1,229 @@
+# CyberAudit Pro - Configuración Principal
+# Copia este archivo a config.local.yaml para sobrescribir valores sensibles
+
+app:
+  name: "CyberAudit Pro"
+  version: "1.0.0"
+  debug: false
+  user_agent: "CyberAuditPro/1.0 (+https://github.com/tu-usuario/cyberaudit-pro)"
+
+# Configuración de base de datos
+database:
+  type: "sqlite"
+  path: "data/cyberaudit.db"
+  backup_enabled: true
+  backup_interval_hours: 24
+
+# Configuración de logging
+logging:
+  level: "INFO"
+  format: "{time:YYYY-MM-DD HH:mm:ss} | {level: <8} | {name}:{function}:{line} - {message}"
+  file_path: "logs/cyberaudit.log"
+  rotation: "10 MB"
+  retention: "30 days"
+  compression: "zip"
+
+# Configuración de rate limiting ético
+rate_limiting:
+  requests_per_second: 2
+  max_concurrent: 5
+  respect_robots_txt: true
+  delay_between_requests_ms: 500
+
+# Configuración del Módulo 1: Security Testing
+security:
+  port_scanner:
+    enabled: true
+    default_ports: "top100"  # common, top100, top1000, all, custom
+    custom_ports: ""
+    timeout_seconds: 5
+    max_concurrent_scans: 50
+    nmap_timing_template: 4  # 0-5 (paranoid to insane)
+
+  vulnerability_scanner:
+    enabled: true
+    check_sql_injection: true
+    check_xss_reflected: true
+    check_sensitive_files: true
+    check_directory_listing: true
+    check_insecure_configs: true
+    sensitive_files_list:
+      - ".env"
+      - ".env.local"
+      - ".env.production"
+      - ".git/config"
+      - ".git/HEAD"
+      - "backup.zip"
+      - "backup.tar.gz"
+      - "dump.sql"
+      - "config.php.bak"
+      - "wp-config.php.bak"
+      - "docker-compose.yml"
+      - "Dockerfile"
+      - "jenkins.yml"
+      - ".github/workflows"
+    timeout_seconds: 10
+    max_payloads_per_test: 20
+
+  ssl_checker:
+    enabled: true
+    check_certificate_chain: true
+    check_expiration: true
+    check_tls_version: true
+    check_weak_ciphers: true
+    min_tls_version: "1.2"
+    expiration_warning_days: 30
+    timeout_seconds: 10
+
+  headers_analyzer:
+    enabled: true
+    required_headers:
+      - "Strict-Transport-Security"
+      - "Content-Security-Policy"
+      - "X-Frame-Options"
+      - "X-Content-Type-Options"
+      - "X-XSS-Protection"
+      - "Referrer-Policy"
+      - "Permissions-Policy"
+    scoring:
+      hsts_max_age_min: 31536000  # 1 año en segundos
+      csp_required: true
+
+# Configuración del Módulo 2: Quality Testing
+quality:
+  crawler:
+    enabled: true
+    max_depth: 3
+    max_pages: 500
+    respect_robots_txt: true
+    follow_external_links: false
+    allowed_domains: []
+    excluded_patterns:
+      - ".*\\.pdf$"
+      - ".*\\.zip$"
+      - ".*\\.exe$"
+      - ".*logout.*"
+      - ".*delete.*"
+    timeout_seconds: 30
+    wait_for_network_idle: true
+
+  bug_hunter:
+    enabled: true
+    capture_console_errors: true
+    capture_network_failures: true
+    capture_screenshots: true
+    video_recording: false
+    viewport_width: 1280
+    viewport_height: 720
+
+  link_checker:
+    enabled: true
+    check_internal_links: true
+    check_external_links: true
+    follow_redirects: true
+    max_redirects: 5
+    timeout_seconds: 10
+    status_codes_broken: [404, 500, 502, 503, 504]
+
+  form_tester:
+    enabled: true
+    test_required_fields: true
+    test_validation: true
+    test_submission: true
+    test_csrf: false  # Requiere configuración específica
+    timeout_seconds: 15
+
+# Configuración del Módulo 3: Intelligence Gathering
+intelligence:
+  tech_detector:
+    enabled: true
+    detect_frameworks: true
+    detect_cms: true
+    detect_servers: true
+    detect_cdns: true
+    detect_analytics: true
+    custom_signatures_file: "data/tech_signatures.yaml"
+
+  scraper:
+    enabled: true
+    max_items_per_page: 100
+    handle_pagination: true
+    pagination_selectors:
+      - "a.next"
+      - "a[rel='next']"
+      - ".pagination a:last-child"
+      - "button:has-text('Next')"
+    wait_for_selector: null
+    scroll_to_load: false
+    max_scroll_attempts: 10
+
+  monitor:
+    enabled: true
+    check_interval_hours: 24
+    detect_content_changes: true
+    detect_structure_changes: true
+    detect_technology_changes: true
+    alert_on_critical_changes: true
+    diff_threshold_percent: 5
+
+# Configuración del Módulo 4: Dashboard
+dashboard:
+  host: "0.0.0.0"
+  port: 8501
+  theme: "dark"
+  page_title: "CyberAudit Pro Dashboard"
+  page_icon: "🛡️"
+  layout: "wide"
+  initial_sidebar_state: "expanded"
+  enable_cors: false
+  enable_xsrf_protection: true
+
+# Configuración de reportes
+reports:
+  output_dir: "reports/output"
+  templates_dir: "reports/templates"
+  formats:
+    - "html"
+    - "pdf"
+    - "json"
+    - "csv"
+    - "excel"
+  executive_report: true
+  technical_report: true
+  include_charts: true
+  include_screenshots: true
+  max_screenshots_per_report: 20
+
+# Scoring weights
+scoring:
+  security:
+    open_port_penalty: 10
+    critical_vuln_penalty: 20
+    medium_vuln_penalty: 10
+    weak_ssl_penalty: 15
+    missing_header_penalty: 5
+    base_score: 100
+
+  quality:
+    broken_link_penalty: 2
+    js_error_penalty: 5
+    failed_form_penalty: 10
+    broken_image_penalty: 1
+    slow_load_penalty_per_sec: 5
+    base_score: 100
+
+  intelligence:
+    tech_detected_bonus: 2
+    data_extracted_bonus_per_100: 1
+    monitored_site_bonus: 5
+    base_score: 0
+    max_score: 100
+
+# Rutas de datos
+paths:
+  data_dir: "data"
+  logs_dir: "logs"
+  reports_dir: "reports/output"
+  screenshots_dir: "data/screenshots"
+  exports_dir: "data/exports"
+  signatures_dir: "data/signatures"
